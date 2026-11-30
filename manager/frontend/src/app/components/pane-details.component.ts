@@ -144,7 +144,7 @@ interface DetailsRowVm {
           {{ emptyMessage }}
         </div>
 
-        <div class="details-window" [class.virtual-window]="virtualEnabled" [style.transform]="virtualWindowTransform">
+        <div class="details-window" [class.virtual-window]="virtualEnabled" [style.top.px]="virtualWindowTop">
           <div 
             *ngFor="let row of visibleRowVms; trackBy: trackByRowPath"
             class="details-row"
@@ -545,7 +545,6 @@ interface DetailsRowVm {
       top: 0;
       margin: 0;
       padding: 0;
-      will-change: transform;
     }
 
     .selection-rect {
@@ -758,7 +757,7 @@ export class PaneDetailsComponent implements OnDestroy, OnChanges, AfterViewInit
 
   /** Scroll so the given path is visible. */
   scrollToPath(path: string): void {
-    if (!path || path === PARENT_ENTRY_PATH) return;
+    if (!path) return;
     const host = this.detailsBodyRef?.nativeElement;
     if (!host) return;
     if (this.virtualEnabled) {
@@ -883,9 +882,8 @@ export class PaneDetailsComponent implements OnDestroy, OnChanges, AfterViewInit
       (this.entries.length === 1 && this.isParentEntry(this.entries[0]));
   }
 
-  get virtualWindowTransform(): string {
-    if (!this.virtualEnabled) return '';
-    return `translateY(${this.virtualStart * this.rowHeight}px)`;
+  get virtualWindowTop(): number | null {
+    return this.virtualEnabled ? this.virtualStart * this.rowHeight : null;
   }
 
   get activeColumns(): PaneDetailsColumn[] {
